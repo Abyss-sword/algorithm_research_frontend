@@ -18,6 +18,8 @@
 
 最终材料已统一成员、独立实验结论和 HTTPS 实测，包含 PDF、可编辑 LaTeX、BibTeX、插图及 14 页九分钟 PPT。
 
+算法仓库的收尾材料当前保存在本机 `deliverables/final-2026-11-28/`；该仓库本轮推送返回 HTTP 403，以下新增材料链接待算法仓库同步后可用。在线演示已部署，可正常验收。
+
 - [最终报告正文](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/docs/30_最终课程报告.md)
 - [PDF、LaTeX 与最终 PPT](https://github.com/Abyss-sword/Voice-Guard/tree/codex/huawei-ecs-reproduction/deliverables/final-2026-11-28)
 - [资源索引与上传状态](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/docs/32_资源索引与恢复.md)
