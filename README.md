@@ -1,5 +1,7 @@
 # A036 · Voice Guard 语音隐私主动防御
 
+教师可直接访问 [华为云在线演示](https://121.36.97.231/#/methods/group_xx_voice_guard)，无需安装环境或建立 SSH 隧道。2026-11-28 已通过 HTTPS 公网 GPU 请求、五份音频播放与保护后 WAV 下载验证；使用 Let’s Encrypt 的受信任 IP 证书，HTTP 自动跳转 HTTPS。首次体验建议上传 0.25–8 秒语音，使用“原始 VG”并开启“快速模式”；使用页面样例时也可切换这两个选项。实例需保持开机。
+
 | 项目 | 内容 |
 | --- | --- |
 | 课程组号 | 尚未分配 |
@@ -9,8 +11,19 @@
 
 | 成员 | GitHub | 分工 |
 | --- | --- | --- |
-| 石锐杰 | [miruikediyikeai](https://github.com/miruikediyikeai) | 华为云部署，与张书瑞共同完成复现 |
-| 张书瑞 | [Abyss-sword](https://github.com/Abyss-sword) | 阅读和理解原论文，与石锐杰共同完成复现 |
+| 石锐杰（2665，组长） | [miruikediyikeai](https://github.com/miruikediyikeai) | 华为云部署，与张书瑞共同完成复现 |
+| 张书瑞（1984） | [Abyss-sword](https://github.com/Abyss-sword) | 阅读和理解原论文，与石锐杰共同完成复现 |
+
+## 最终交付
+
+最终材料已统一成员、独立实验结论和 HTTPS 实测，包含 PDF、可编辑 LaTeX、BibTeX、插图及 14 页九分钟 PPT。
+
+- [最终报告正文](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/docs/30_最终课程报告.md)
+- [PDF、LaTeX 与最终 PPT](https://github.com/Abyss-sword/Voice-Guard/tree/codex/huawei-ecs-reproduction/deliverables/final-2026-11-28)
+- [资源索引与上传状态](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/docs/32_资源索引与恢复.md)
+- [课程 PR 草稿](docs/VoiceGuard-成果PR草稿.md)
+
+完整独立混合候选的联合为 15/23，同句基线 14/23，人物聚类差值区间跨零。在线只提供原始 VG 和谱投影，离线混合方案未接入页面。旧固定版本说明用于初始基线运行，最新收尾代码和实验入口见上述提交分支。
 
 ## 论文与实现
 
@@ -66,7 +79,7 @@ CPU 环境将 wheel 索引末尾的 `cu124` 改为 `cpu`，注册库和适配器
 3. 点击「用样例试一试」，参考音频留空。首次联调选择「原始 VG」、开启「快速模式」，然后点击「开始处理」，试听 WAV 并下载报告。也可以移除样例后上传自己的音频。
 4. 服务把成功结果写到算法目录的 `outputs/platform_jobs/<任务ID>/`。原始上传用临时目录处理并在结束时清理；浏览器取消只停止等待。结果不会自动过期，维护者应在任务结束后定期清理不再需要的任务目录。
 
-接口为同步 `POST /process`，发送表单文件、`method_id` 和 JSON 字符串 `parameters`；失败返回非 2xx 与 `error`。结果相对 URL 按接口地址解析。默认配置面向验收电脑本机和 SSH 隧道；从 HTTPS 页面远程验收时，使用 HTTPS 后端并更新配置的 `adapter.endpoint`。反向代理须允许 2 个 30 MiB 文件及表单开销，超时须覆盖同步处理时长。
+接口为同步 `POST /process`，发送表单文件、`method_id` 和 JSON 字符串 `parameters`；失败返回非 2xx 与 `error`。结果相对 URL 按接口地址解析。默认配置使用华为云 HTTPS 后端；本机开发时可将 `adapter.endpoint` 改为本机地址，并同步算法仓库的镜像配置。反向代理须允许 2 个 30 MiB 文件及表单开销，超时须覆盖同步处理时长。
 
 ## 真实样例与限制
 
