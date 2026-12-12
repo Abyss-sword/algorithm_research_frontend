@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
-  "id": "group_xx_voice_guard",
+  "id": "group_a036_voice_guard",
   "title": "Voice Guard 语音隐私主动防御",
   "english": "Voice Guard: Proactive Voice Privacy Defense",
   "category": "主动防御",
-  "summary": "在语音波形中优化扰动，尝试降低 AdaIN-VC 复制声纹的能力；提供原始方法与实验性质量改进，需同时检查身份和音质。",
-  "description": "复现 Li 等发表于 IJCAI 2023 的 Voice Guard：在时域优化扰动，并通过可微 mel 特征和心理声学掩蔽约束其强度。适用 0.25–8 秒的单人语音，每段限 30 MiB，支持 8–96 kHz 单声道或双声道，推荐 GPU。ECAPA 仅在 20 人注册库中匹配，结果不能用于真实身份认证；在线仅评估身份，MOS/WER 见离线实验。谱投影优化为实验选项，已观察到跨句失败，未验证人耳不可感知或通用跨模型防护。处理在服务端串行执行；取消只结束浏览器等待。上传在处理结束时释放，结果由服务维护者按 README 清理。",
-  "team": "Voice Guard 复现组（石锐杰、张书瑞）",
+  "summary": "给公开录音添加扰动，比较处理前后的音质和语音转换效果。",
+  "description": "复现 IJCAI 2023 的 Voice Guard，提供原始方法和谱投影改进。上传一段 0.25 至 8 秒的单人语音，文件不超过 30 MiB。页面返回原音、保护音、扰动和两段转换音。声纹结果仅表示与 20 位注册说话人的相似程度。",
+  "team": "A036 组（石锐杰、张书瑞）",
   "version": "1.2.0",
   "runtime": "算法服务 · GPU（CPU 可用但较慢）",
   "inputs": [
@@ -99,12 +99,12 @@
       "title": "p225 质量改进的云端实测样例",
       "description": "试听 p225_040 的原音与保护后语音。该 PCM16 产物的预测 MOSNet=3.275、Whisper WER=0，闭集身份为 p225、转换后为 p246。离线实验使用 p226_002 作转换内容源；在线参考音频留空时自动选取，结果可能不同。首次联调可切换到原始 VG 和快速模式。",
       "input": {
-        "src": "samples/group_xx_voice_guard/input.wav",
+        "src": "samples/group_a036_voice_guard/input.wav",
         "kind": "audio",
         "label": "原始裁剪音频 p225_040"
       },
       "output": {
-        "src": "samples/group_xx_voice_guard/output_defended.wav",
+        "src": "samples/group_a036_voice_guard/output_defended.wav",
         "kind": "audio",
         "label": "谱投影优化后音频（PCM16）"
       },
