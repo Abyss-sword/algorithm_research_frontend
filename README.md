@@ -20,14 +20,15 @@
 
 - Jingyang Li 等，IJCAI 2023：[Voice Guard: Protecting Voice Privacy with Strong and Imperceptible Adversarial Perturbation in the Time Domain](https://www.ijcai.org/proceedings/2023/535)。
 - 方法参考：[作者代码 bd7bc56](https://github.com/WHUB401/Voice-Guard/tree/bd7bc56ab8c2b9607e7e6e873e24c0b5b9ce9c86)、[AdaIN-VC d1cad9f](https://github.com/jjery2243542/adaptive_voice_conversion/tree/d1cad9fb4eff74ca56714f9a2527124132fb1ed7)（[Apache 2.0](https://github.com/jjery2243542/adaptive_voice_conversion/blob/d1cad9fb4eff74ca56714f9a2527124132fb1ed7/LICENSE)）。
-- [本组算法源码 b359123](https://github.com/Abyss-sword/Voice-Guard/tree/b359123c21aa83c42900745427a29e4769d4336c)。样例来自 [CSTR VCTK](https://doi.org/10.7488/ds/2645)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)），经重采样、裁剪、保护和转换，见[来源与文件校验值](public/samples/group_a036_voice_guard/sample-provenance.json)。
+- [本组算法源码 13580a4](https://github.com/Abyss-sword/Voice-Guard/tree/13580a4b6939f0e65cb307b1704e5a04167a6bbe)。样例来自 [CSTR VCTK](https://doi.org/10.7488/ds/2645)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)），经重采样、裁剪、保护和转换，见[来源与文件校验值](public/samples/group_a036_voice_guard/sample-provenance.json)。
 
 ## 3. 本组实现内容
 
 | 功能 | 状态 | 实现与验证 |
 | --- | --- | --- |
-| 论文复现 | 已完成 | [两阶段优化](https://github.com/Abyss-sword/Voice-Guard/blob/b359123c21aa83c42900745427a29e4769d4336c/vguard/attack.py)：先改变模型提取的音色，再用听觉掩蔽控制噪声，选择 `vg` 试听。 |
-| 音质改进 | 已完成 | [处理流程](https://github.com/Abyss-sword/Voice-Guard/blob/b359123c21aa83c42900745427a29e4769d4336c/vguard/pipeline.py)：谱投影压低超出掩蔽阈值的噪声；保留首尾可减少轻声词被裁掉的情况。 |
+| 论文复现 | 已完成 | [两阶段优化](https://github.com/Abyss-sword/Voice-Guard/blob/13580a4b6939f0e65cb307b1704e5a04167a6bbe/vguard/attack.py)：先改变模型提取的音色，再用听觉掩蔽控制噪声，选择 `vg` 试听。 |
+| 音质改进 | 已完成 | [处理流程](https://github.com/Abyss-sword/Voice-Guard/blob/13580a4b6939f0e65cb307b1704e5a04167a6bbe/vguard/pipeline.py)：谱投影压低超出掩蔽阈值的噪声；保留首尾可减少轻声词被裁掉的情况。 |
+| 合成反馈与筛选 | 离线验证完成 | [反馈优化](https://github.com/Abyss-sword/Voice-Guard/blob/13580a4b6939f0e65cb307b1704e5a04167a6bbe/scripts/trial_alternatives.py)：用试合成结果决定是否替换基线录音。网页提供原始 VG 和谱投影。 |
 | 平台接入 | 已完成 | [工作台](src/components/Workbench.jsx)载入样例，[适配器](algorithms/group_a036_voice_guard/adapter.py)处理音频，返回 5 个 WAV 和 1 份 JSON。 |
 
 ## 4. 输入、输出与参数
@@ -68,14 +69,14 @@ npm install
 ```bash
 git clone -b codex/huawei-ecs-reproduction --single-branch https://github.com/Abyss-sword/Voice-Guard.git
 cd Voice-Guard
-git checkout b359123c21aa83c42900745427a29e4769d4336c
+git checkout 13580a4b6939f0e65cb307b1704e5a04167a6bbe
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r deploy/requirements.txt
 ```
 
-华为云实测环境为 Ubuntu 22.04、Tesla T4（15 GiB 可用显存）、PyTorch 2.5.1。CUDA 12.4 版将安装地址末尾的 `cpu` 换成 `cu124`。其他版本见[依赖清单](https://github.com/Abyss-sword/Voice-Guard/blob/b359123c21aa83c42900745427a29e4769d4336c/deploy/requirements.txt)。
+华为云实测环境为 Ubuntu 22.04、Tesla T4（15 GiB 可用显存）、PyTorch 2.5.1。CUDA 12.4 版将安装地址末尾的 `cpu` 换成 `cu124`。其他版本见[依赖清单](https://github.com/Abyss-sword/Voice-Guard/blob/13580a4b6939f0e65cb307b1704e5a04167a6bbe/deploy/requirements.txt)。
 
 ## 6. 启动与运行
 
@@ -92,7 +93,11 @@ python -m pip install -r deploy/requirements.txt
 
 这组离线样例用 p226_002 作转换内容。页面第二段留空时由服务选取，合成的句子可能不同。
 
-离线扩样用 20 人的 200 条新录音，197 条保留本人声纹。800 组转换里，未保护时声纹、音质和转写都合格的有 213 组，保护后其中 132 组模仿失败（62.0%）。
+[试听 p228 三段合成音](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/deliverables/audio/p228-三段合成音.wav)，依次为未保护、快速谱投影和加入合成反馈。三段转写都正确，声纹依次匹配 p228、p228、p230。
+
+20 人的 200 条录音共生成 800 组转换，未保护时同时通过声纹、音质和转写检查的有 213 组。以这些组为对照，加入反馈后完整防护从 132/213（62.0%）提高到 **157/213（73.7%）**。其中 40 条录音用于选择方法。另取同一批人的 40 条新录音，在 160 组转换的 40 组有效对照上从 25/40 提高到 30/40（75.0%）。
+
+在算法仓库根目录运行 `python tools/spectrum_report.py docs/evidence/spectrum-trial` 可复核两批结果，无需模型或 GPU。
 
 ## 8. 验证与已知限制
 
@@ -102,6 +107,6 @@ python -m pip install -r deploy/requirements.txt
 
 ## 9. 附加文档
 
-- [实验分析与逐组评分](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/docs/35_扩样验证.md) · [报告源码、讲稿与复核材料](https://github.com/Abyss-sword/Voice-Guard/tree/codex/huawei-ecs-reproduction/deliverables) · [浏览器验证记录](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/docs/evidence/2026-12-12-expanded/browser-verification.json)
+- [实验分析与逐组评分](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/docs/37_稀疏谱投影与试合成筛选.md) · [报告源码、讲稿与复核材料](https://github.com/Abyss-sword/Voice-Guard/tree/codex/huawei-ecs-reproduction/deliverables) · [浏览器验证记录](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/docs/evidence/2026-12-12-expanded/browser-verification.json)
 - [模型来源与校验值](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/docs/32_资源索引与恢复.md) · [接口说明](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/platform/README-group.md) · [云端部署](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/deploy/README.md)
 - [平台使用说明](docs/使用说明.md) · [算法接入规范](docs/算法接入规范.md) · [接入自查](docs/接入自查清单.md) · [提交指南](docs/算法提交指南.md) · [小组 README 模板](docs/小组README模板.md) · [贡献说明](CONTRIBUTING.md)
