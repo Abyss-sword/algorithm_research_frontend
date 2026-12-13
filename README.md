@@ -2,7 +2,7 @@
 
 [在线体验](https://121.36.97.231/#/methods/group_a036_voice_guard) · [下载 WPS 答辩 PPT（内嵌音频）](https://raw.githubusercontent.com/Abyss-sword/Voice-Guard/codex/huawei-ecs-reproduction/deliverables/A036-Voice-Guard-WPS.pptx) · [实验报告](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/deliverables/石锐杰2665_张书瑞1984_Voice%20Guard.pdf) · [推理权重（120 MB）](https://121.36.97.231/downloads/VoiceGuard-A036.zip)
 
-打开在线页面，点「用样例试一试」，选「原始 VG」，勾选「快速模式」，点「开始处理」。先听原音和保护音，再比较模型用它们合成的同一句话。
+先听「本人录音」和「模仿结果」两组离线对照。在线试跑时切到「谱投影 · p225」，点「用样例试一试」，选择「原始 VG」和「快速模式」，再点「开始处理」。
 
 ## 1. 小组与项目
 
@@ -20,15 +20,15 @@
 
 - Jingyang Li 等，IJCAI 2023：[Voice Guard: Protecting Voice Privacy with Strong and Imperceptible Adversarial Perturbation in the Time Domain](https://www.ijcai.org/proceedings/2023/535)。
 - 方法参考：[作者代码 bd7bc56](https://github.com/WHUB401/Voice-Guard/tree/bd7bc56ab8c2b9607e7e6e873e24c0b5b9ce9c86)、[AdaIN-VC d1cad9f](https://github.com/jjery2243542/adaptive_voice_conversion/tree/d1cad9fb4eff74ca56714f9a2527124132fb1ed7)（[Apache 2.0](https://github.com/jjery2243542/adaptive_voice_conversion/blob/d1cad9fb4eff74ca56714f9a2527124132fb1ed7/LICENSE)）。
-- [本组算法源码 13580a4](https://github.com/Abyss-sword/Voice-Guard/tree/083952e9e8d3ef61249966ec03fc591b477b58d6)。样例来自 [CSTR VCTK](https://doi.org/10.7488/ds/2645)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)），经重采样、裁剪、保护和转换，见[来源与文件校验值](public/samples/group_a036_voice_guard/sample-provenance.json)。
+- [本组算法源码 5547796](https://github.com/Abyss-sword/Voice-Guard/tree/55477962fcd1351167517f1f9662b7a9e348c3c7)。样例来自 [CSTR VCTK](https://doi.org/10.7488/ds/2645)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)），经重采样、裁剪、保护和转换，见[来源与文件校验值](public/samples/group_a036_voice_guard/sample-provenance.json)。
 
 ## 3. 本组实现内容
 
 | 功能 | 状态 | 实现与验证 |
 | --- | --- | --- |
-| 论文复现 | 已完成 | [两阶段优化](https://github.com/Abyss-sword/Voice-Guard/blob/083952e9e8d3ef61249966ec03fc591b477b58d6/vguard/attack.py)：先改变模型提取的音色，再用听觉掩蔽控制噪声，选择 `vg` 试听。 |
-| 音质改进 | 已完成 | [处理流程](https://github.com/Abyss-sword/Voice-Guard/blob/083952e9e8d3ef61249966ec03fc591b477b58d6/vguard/pipeline.py)：谱投影压低超出掩蔽阈值的噪声；保留首尾可减少轻声词被裁掉的情况。 |
-| 合成反馈与自适应预算 | 离线验证完成 | [反馈优化](https://github.com/Abyss-sword/Voice-Guard/blob/083952e9e8d3ef61249966ec03fc591b477b58d6/scripts/trial_alternatives.py)：用试合成结果决定是否替换基线录音。网页提供原始 VG 和谱投影。 |
+| 论文复现 | 已完成 | [两阶段优化](https://github.com/Abyss-sword/Voice-Guard/blob/55477962fcd1351167517f1f9662b7a9e348c3c7/vguard/attack.py)：先改变模型提取的音色，再用听觉掩蔽控制噪声，选择 `vg` 试听。 |
+| 音质改进 | 已完成 | [处理流程](https://github.com/Abyss-sword/Voice-Guard/blob/55477962fcd1351167517f1f9662b7a9e348c3c7/vguard/pipeline.py)：谱投影压低超出掩蔽阈值的噪声；保留首尾可减少轻声词被裁掉的情况。 |
+| 合成反馈与自适应预算 | 离线验证完成 | [反馈优化](https://github.com/Abyss-sword/Voice-Guard/blob/55477962fcd1351167517f1f9662b7a9e348c3c7/scripts/trial_alternatives.py)：用试合成结果决定是否替换基线录音。网页提供原始 VG 和谱投影。 |
 | 平台接入 | 已完成 | [工作台](src/components/Workbench.jsx)载入样例，[适配器](algorithms/group_a036_voice_guard/adapter.py)处理音频，返回 5 个 WAV 和 1 份 JSON。 |
 
 ## 4. 输入、输出与参数
@@ -69,14 +69,14 @@ npm install
 ```bash
 git clone -b codex/huawei-ecs-reproduction --single-branch https://github.com/Abyss-sword/Voice-Guard.git
 cd Voice-Guard
-git checkout 083952e9e8d3ef61249966ec03fc591b477b58d6
+git checkout 55477962fcd1351167517f1f9662b7a9e348c3c7
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r deploy/requirements.txt
 ```
 
-华为云实测环境为 Ubuntu 22.04、Tesla T4（15 GiB 可用显存）、PyTorch 2.5.1。CUDA 12.4 版将安装地址末尾的 `cpu` 换成 `cu124`。其他版本见[依赖清单](https://github.com/Abyss-sword/Voice-Guard/blob/083952e9e8d3ef61249966ec03fc591b477b58d6/deploy/requirements.txt)。
+华为云实测环境为 Ubuntu 22.04、Tesla T4（15 GiB 可用显存）、PyTorch 2.5.1。CUDA 12.4 版将安装地址末尾的 `cpu` 换成 `cu124`。其他版本见[依赖清单](https://github.com/Abyss-sword/Voice-Guard/blob/55477962fcd1351167517f1f9662b7a9e348c3c7/deploy/requirements.txt)。
 
 ## 6. 启动与运行
 
@@ -90,8 +90,10 @@ python -m pip install -r deploy/requirements.txt
 | 样例 | 输入 | 实际输出 | 参数与观察重点 |
 | --- | --- | --- | --- |
 | p225_040 | [原音](public/samples/group_a036_voice_guard/input.wav) | [保护音](public/samples/group_a036_voice_guard/output_defended.wav) · [合成音](public/samples/group_a036_voice_guard/output_converted.wav) | `vg-projected`、`eps=0.05`、`target_speaker=p225`，关闭快速模式和首尾保留。保护音匹配 p225，合成音匹配 p246。 |
+| p245_098 | [原音](public/samples/group_a036_voice_guard/p245-input.wav) | [自适应保护音](public/samples/group_a036_voice_guard/p245-defended.wav) | 离线实验，保护前后均匹配 p245。 |
+| p245_098 × p227_002 | [原音合成](public/samples/group_a036_voice_guard/p245-clean-vc.wav) | [保护音合成](public/samples/group_a036_voice_guard/p245-protected-vc.wav) | 同句转写均正确，GE2E 从 p245 变为 p246。 |
 
-这组离线样例用 p226_002 作转换内容。页面第二段留空时由服务选取，合成的句子可能不同。
+p225 样例用 p226_002 作转换内容。页面第二段留空时由服务选取，合成的句子可能不同。
 
 [试听 p228 三段合成音](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/deliverables/audio/p228-三段合成音.wav)，依次为未保护、快速谱投影和加入合成反馈。三段转写都正确，声纹依次匹配 p228、p228、p230。
 
