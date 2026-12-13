@@ -1,8 +1,8 @@
 # 第A036组：Voice Guard 语音隐私主动防御
 
-[在线体验](https://121.36.97.231/#/methods/group_a036_voice_guard) · [下载 WPS 答辩 PPT（内嵌音频）](https://raw.githubusercontent.com/Abyss-sword/Voice-Guard/codex/huawei-ecs-reproduction/deliverables/A036-Voice-Guard-WPS.pptx) · [实验报告](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/deliverables/石锐杰2665_张书瑞1984_Voice%20Guard.pdf) · [推理权重（120 MB）](https://121.36.97.231/downloads/VoiceGuard-A036.zip)
+[在线体验](https://miruikediyikeai.github.io/voice-guard-a036/) · [下载 WPS 答辩 PPT（内嵌音频）](https://raw.githubusercontent.com/Abyss-sword/Voice-Guard/codex/huawei-ecs-reproduction/deliverables/A036-Voice-Guard-WPS.pptx) · [实验报告](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/deliverables/石锐杰2665_张书瑞1984_Voice%20Guard.pdf) · [推理权重（120 MB，需云主机在线）](https://121.36.97.231/downloads/VoiceGuard-A036.zip)
 
-先听「本人录音」和「模仿结果」两组离线对照。在线试跑时切到「谱投影 · p225」，点「用样例试一试」，选择「原始 VG」和「快速模式」，再点「开始处理」。
+演示页和样例由 GitHub Pages 托管，云主机关机仍可试听。先听「本人录音」和「模仿结果」两组离线对照。在线试跑时切到「谱投影 · p225」，点「用样例试一试」，选择「原始 VG」和「快速模式」，再点「开始处理」。
 
 ## 1. 小组与项目
 
