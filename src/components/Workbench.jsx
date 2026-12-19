@@ -4,6 +4,7 @@ import { MediaPreview, mediaIcons, useFileUrl } from './MediaPreview.jsx';
 import ParameterField from './ParameterField.jsx';
 import { defaultsFor, kindLabels, validateFile, validateParameters, normalizeParameters } from '../lib/contract.js';
 import { assetUrl, downloadFile, downloadJson } from '../lib/catalog.js';
+import VoiceGuardReport from './VoiceGuardReport.jsx';
 import { runAlgorithm } from '../services/algorithms.js';
 
 function FileInput({ input, file, onChange, disabled, error }) {
@@ -44,6 +45,7 @@ export default function Workbench({ method, example }) {
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
+  const [stage, setStage] = useState('');
   const [elapsed, setElapsed] = useState(0);
   const [loadingSample, setLoadingSample] = useState(false);
   const controller = useRef(null);
@@ -58,7 +60,10 @@ export default function Workbench({ method, example }) {
     return () => clearInterval(interval);
   }, [processing]);
   function clearResult() { setResult(null); setErrors({}); setError(''); setStatus('uploaded'); }
-  function chooseFile(name, file) { clearResult(); setFiles(previous => ({ ...previous, [name]: file })); }
+  function chooseFile(name, file) { clearResult(); setFiles(previous => ({ ...previous, [name]: file }));
+    if (method.id === 'group_a036_voice_guard' && name === 'defend_audio') {
+      setValues(previous => ({ ...previous, target_speaker: '' }));
+    } }
   function reset() { controller.current?.abort(); sampleController.current?.abort(); setFiles({}); setValues(defaultsFor(method)); setResult(null); setErrors({}); setError(''); setStatus('idle'); setElapsed(0); }
   async function useSample() {
     const active = new AbortController();
@@ -100,9 +105,9 @@ export default function Workbench({ method, example }) {
     if (Object.keys(nextErrors).length) { setError('请检查素材和参数后再开始处理。'); return; }
     controller.current?.abort();
     const active = new AbortController(); controller.current = active;
-    started.current = performance.now(); setElapsed(0); setStatus('processing'); setResult(null);
+    started.current = performance.now(); setElapsed(0); setStage(''); setStatus('processing'); setResult(null);
     try {
-      const next = await runAlgorithm(method, files, values, active.signal);
+      const next = await runAlgorithm(method, files, values, active.signal, setStage);
       active.signal.throwIfAborted();
       setElapsed((performance.now() - started.current) / 1000); setResult(next); setStatus('completed');
       setTimeout(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
@@ -126,7 +131,7 @@ export default function Workbench({ method, example }) {
       <div className="run_bar"><div><strong>{processing ? '算法正在处理素材' : status === 'completed' ? '处理已完成，可下载结果' : '准备好后，即可开始'}</strong><span>{processing ? `已等待 ${elapsed.toFixed(1)} 秒 · ${method.runtime || '独立算法服务'}` : `${method.title} · v${method.version}`}</span></div><div className="actions"><button className="button quiet" type="button" onClick={reset} disabled={processing || loadingSample}><RotateCcw size={17} />清空本页</button>{processing ? <button key="cancel" className="button secondary" type="button" onClick={event => { event.preventDefault(); controller.current?.abort(); }}>取消等待</button> : <button key="submit" className="button primary" type="submit" disabled={loadingSample}>开始处理<ArrowUpRight size={18} /></button>}</div></div>
     </form>
     {error && <div className="notice error" role="alert">{error}</div>}
-    {processing && <div className="processing" role="status"><Loader2 size={25} className="spin" /><div><strong>{method.adapter.type === 'browser' ? '正在读取并处理文件…' : '文件已提交请求，正在等待算法返回…'}</strong><p>此处显示真实等待状态，完成时间由素材和算法决定。</p><div className="indeterminate"><i /></div></div></div>}
-    {result && <section className="result_panel" ref={resultRef}><div className="section_heading"><div><span className="eyebrow"><CheckCircle2 size={15} /> RESULT</span><h2>处理结果</h2><p>{result.message}</p></div><button className="button secondary" onClick={() => downloadJson({ method_id: method.id, version: method.version, parameters: normalizeParameters(method, values), inputs: Object.fromEntries(Object.entries(files).filter(([, file]) => file).map(([name, file]) => [name, file.name])) }, `${method.id}_parameters.json`)}><Download size={16} />下载参数记录</button></div><div className="artifact_grid">{result.artifacts.map((artifact, index) => <Artifact key={index} artifact={artifact} />)}</div><p className="muted">本次耗时 {elapsed.toFixed(1)} 秒。清空本页会移除浏览器引用；外部服务的文件保留与删除由该算法服务负责。</p></section>}
+    {processing && <div className="processing" role="status"><Loader2 size={25} className="spin" /><div><strong>{method.adapter.type === 'browser' ? '正在读取并处理文件…' : stage || '正在上传并等待处理…'}</strong><p>{stage ? `已等待 ${elapsed.toFixed(0)} 秒` : '完成时间取决于音频长度和所选方法。'}</p><div className="indeterminate"><i /></div></div></div>}
+    {result && <section className="result_panel" ref={resultRef}><div className="section_heading"><div><span className="eyebrow"><CheckCircle2 size={15} /> RESULT</span><h2>处理结果</h2><p>{result.message}</p></div><button className="button secondary" onClick={() => downloadJson({ method_id: method.id, version: method.version, parameters: normalizeParameters(method, values), inputs: Object.fromEntries(Object.entries(files).filter(([, file]) => file).map(([name, file]) => [name, file.name])) }, `${method.id}_parameters.json`)}><Download size={16} />下载参数记录</button></div>{method.id === 'group_a036_voice_guard' && result.meta?.protection && <VoiceGuardReport meta={result.meta} />}<div className="artifact_grid">{result.artifacts.map((artifact, index) => <Artifact key={index} artifact={artifact} />)}</div><p className="muted">本次耗时 {elapsed.toFixed(1)} 秒。清空本页会移除浏览器引用；外部服务的文件保留与删除由该算法服务负责。</p></section>}
   </section>;
 }
