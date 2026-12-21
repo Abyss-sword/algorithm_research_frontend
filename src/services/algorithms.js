@@ -119,6 +119,9 @@ export async function runAlgorithm(method, files, values, signal, onStage) {
   try { response = await fetch(method.adapter.endpoint, { method: 'POST', body, signal, credentials: 'omit' }); }
   catch (error) {
     if (error.name === 'AbortError') throw error;
+    if (method.adapter.endpoint === 'http://127.0.0.1:8020/process') {
+      throw new Error('无法连接本机推理服务。请按 README 启动后端，并检查 http://127.0.0.1:8020/health。');
+    }
     throw new Error('无法连接算法接口，请确认服务已启动、允许跨域，且接口协议与网页一致。');
   }
   finally { stop?.(); }

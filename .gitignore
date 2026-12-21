@@ -15,3 +15,6 @@ models/
 *.safetensors
 __pycache__/
 *.pyc
+.venv/
+.local-a036/
+VoiceGuard-A036*.zip

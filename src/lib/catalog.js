@@ -20,6 +20,13 @@ export function removeLocalMethod(id) {
   localStorage.setItem(storageKey, JSON.stringify(readLocalMethods().filter(method => method.id !== id)));
 }
 
+// Keep the submitted manifest usable on the hosted site. A local classroom
+// checkout must never send A036 uploads to the public service implicitly.
+export function resolveBuiltin(method, hostname) {
+  if (method.id !== 'group_a036_voice_guard' || !['127.0.0.1', 'localhost', '[::1]'].includes(hostname)) return method;
+  return { ...method, adapter: { ...method.adapter, endpoint: 'http://127.0.0.1:8020/process' } };
+}
+
 export async function loadCatalog(signal) {
   const response = await fetch(assetUrl('methods/index.json'), { signal });
   if (!response.ok) throw new Error('方法目录加载失败，请检查本地服务或站点文件。');
@@ -27,7 +34,7 @@ export async function loadCatalog(signal) {
   const settled = await Promise.allSettled(filenames.map(async filename => {
     const result = await fetch(assetUrl(`methods/${filename}`), { signal });
     if (!result.ok) throw new Error(`${filename} 加载失败。`);
-    return validateManifest(await result.json());
+    return resolveBuiltin(validateManifest(await result.json()), location.hostname);
   }));
   const methods = settled.filter(item => item.status === 'fulfilled').map(item => item.value);
   const warnings = settled.filter(item => item.status === 'rejected').map(item => item.reason.message);
