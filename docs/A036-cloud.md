@@ -1,6 +1,6 @@
 # Voice Guard 云端部署
 
-[回到提交说明](../README.md) · [启动脚本](../algorithms/group_a036_voice_guard/cloud.sh) · [后端版本](https://github.com/Abyss-sword/Voice-Guard/tree/00e852f74177bc1630d0c1c3b51f25c22269f782) · [原实验环境记录](https://github.com/Abyss-sword/Voice-Guard/blob/00e852f74177bc1630d0c1c3b51f25c22269f782/docs/evidence/2026-11-09-discriminant/runtime-environment.json)
+[回到提交说明](../README.md) · [启动脚本](../algorithms/group_a036_voice_guard/cloud.sh) · [后端版本](https://github.com/Abyss-sword/Voice-Guard/tree/ae7dd0450ff9f48f6d827abbc16627e2ec2be198) · [原实验环境记录](https://github.com/Abyss-sword/Voice-Guard/blob/ae7dd0450ff9f48f6d827abbc16627e2ec2be198/docs/evidence/2026-11-09-discriminant/runtime-environment.json)
 
 下面以本地运行网页、服务器运行模型为例。通过 SSH 转发端口就能在浏览器中访问模型，无需申请域名或公开推理端口。前后端都部署在云端的情况见第 6 节。
 
@@ -92,7 +92,7 @@ bash algorithms/group_a036_voice_guard/cloud.sh setup
 bash algorithms/group_a036_voice_guard/cloud.sh run
 ```
 
-首次启动会验证约 120 MB 的网盘包，获取固定提交 `00e852f74177bc1630d0c1c3b51f25c22269f782`，将模型、两个注册库和参考录音恢复至 `.local-a036/Voice-Guard/`。GPU 模式还会打印显卡型号和运行时。看到 `Uvicorn running on http://127.0.0.1:端口` 后进入下一步。服务只监听服务器本机。
+首次启动会验证约 120 MB 的网盘包，获取固定提交 `ae7dd0450ff9f48f6d827abbc16627e2ec2be198`，将模型、两个注册库和参考录音恢复至 `.local-a036/Voice-Guard/`。GPU 模式还会打印显卡型号和运行时。看到 `Uvicorn running on http://127.0.0.1:端口` 后进入下一步。服务只监听服务器本机。
 
 重新登录后，先 `cd` 到刚才的项目目录，执行 `source .env.a036-server` 和 `bash algorithms/group_a036_voice_guard/cloud.sh run` 即可。切换框架构建时，换一个 `A036_VENV` 再执行 `setup`。`A036_SOURCE` 可选，用来指向已检出上述提交的完整算法 Git 仓库。相对路径均从前端仓库根目录解析。
 
@@ -157,10 +157,10 @@ bash algorithms/group_a036_voice_guard/cloud.sh check
 source .env.a036-server
 PYTHON_ABS=$(realpath -s "$A036_VENV/bin/python")
 cd "${A036_SOURCE:-.local-a036/Voice-Guard}"
-"$PYTHON_ABS" tools/paired_report.py
+"$PYTHON_ABS" tools/paired_full_report.py --read docs/evidence/2026-12-13-blind/vg-full.json
 ```
 
-预期四行 `success` 为 4、30、35、38，`eligible` 均为 46。网页对单次上传计算 ECAPA 相似度，不能直接得出 82.6%。要从原始语料重跑整批实验，还需 VCTK 音频与转写、目标嵌入库、GE2E、MOSNet 和 Whisper small.en 等资源。120 MB 包用于推理，未包含整批评测资源。详见[实验设计及重跑条件](https://github.com/Abyss-sword/Voice-Guard/blob/00e852f74177bc1630d0c1c3b51f25c22269f782/docs/39_新录音四组对照.md)。
+`original` 保留原四组结果（4、30、35、38 组成功），`full` 是关闭快速模式的 VG（6/46）。五组共用 46 组有效对照。网页对单次上传计算 ECAPA 相似度，不能直接得出 82.6%。要从原始语料重跑整批实验，还需 VCTK 音频与转写、目标嵌入库、GE2E、MOSNet 和 Whisper small.en 等资源。120 MB 包用于推理，未包含整批评测资源。详见[实验设计及重跑条件](https://github.com/Abyss-sword/Voice-Guard/blob/ae7dd0450ff9f48f6d827abbc16627e2ec2be198/docs/40_VG完整步数对照.md)。
 
 ## 6. 可选部署方式
 

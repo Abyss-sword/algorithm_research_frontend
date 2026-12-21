@@ -9,7 +9,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 REPO = 'https://github.com/Abyss-sword/Voice-Guard.git'
-REVISION = '00e852f74177bc1630d0c1c3b51f25c22269f782'
+REVISION = 'ae7dd0450ff9f48f6d827abbc16627e2ec2be198'
+PREVIOUS_REVISION = '00e852f74177bc1630d0c1c3b51f25c22269f782'
 BUNDLE_SHA256 = 'b3ba15f216ee5cfe07811e984ba1281db923c643c13194a93a307eade451e47a'
 DEFAULT_SOURCE = ROOT / '.local-a036' / 'Voice-Guard'
 
@@ -25,7 +26,10 @@ def checkout(path):
         raise SystemExit(f'Expected a Git checkout at {path}. See README for --source.')
     git = ['git', '-C', str(path)]
     head = subprocess.run([*git, 'rev-parse', '--verify', '-q', 'HEAD'], capture_output=True, text=True)
-    if head.returncode and path == DEFAULT_SOURCE:
+    upgrade = path == DEFAULT_SOURCE and head.stdout.strip() == PREVIOUS_REVISION
+    if upgrade and subprocess.check_output([*git, 'status', '--porcelain', '--untracked-files=no']):
+        raise SystemExit('Local changes in the cached backend. Commit or stash them before updating.')
+    if path == DEFAULT_SOURCE and (head.returncode or upgrade):
         subprocess.run([*git, 'fetch', '--depth=1', '--no-tags', REPO, REVISION], check=True)
         subprocess.run([*git, 'checkout', '--detach', REVISION], check=True)
     elif head.stdout.strip() != REVISION:

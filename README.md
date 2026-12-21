@@ -4,9 +4,11 @@ Voice Guard 在录音发布前加入轻微扰动，让语音转换模型更难�
 
 [在线试听](https://miruikediyikeai.github.io/voice-guard-a036/) · [本机运行](#本机运行) · [实验结果](#样例与实验复核)
 
-[百度网盘权重](https://pan.baidu.com/s/1LGt1YAlMahOmymow0jpfCw?pwd=9ibs)（提取码 `9ibs`） · [课程 PR #7](https://github.com/lym-lab/algorithm_research_frontend/pull/7) · [实验报告](https://github.com/Abyss-sword/Voice-Guard/blob/00e852f74177bc1630d0c1c3b51f25c22269f782/deliverables/石锐杰2665_张书瑞1984_Voice%20Guard.pdf) · [答辩 PPT](https://github.com/Abyss-sword/Voice-Guard/blob/00e852f74177bc1630d0c1c3b51f25c22269f782/deliverables/A036-Voice-Guard-WPS.pptx)
+[百度网盘权重](https://pan.baidu.com/s/1LGt1YAlMahOmymow0jpfCw?pwd=9ibs)（提取码 `9ibs`） · [课程 PR #7](https://github.com/lym-lab/algorithm_research_frontend/pull/7) · [实验报告](https://github.com/Abyss-sword/Voice-Guard/blob/ae7dd0450ff9f48f6d827abbc16627e2ec2be198/deliverables/双人答辩定稿/石锐杰2665_张书瑞1984_Voice%20Guard.pdf) · [答辩 PPT](https://github.com/Abyss-sword/Voice-Guard/blob/ae7dd0450ff9f48f6d827abbc16627e2ec2be198/deliverables/A036-Voice-Guard-WPS.pptx)
 
 用 CPU 就能在本机运行。也可以把模型放在 Linux 服务器上，在本地浏览器里试听。[云端部署指南](docs/A036-cloud.md)介绍了 GPU 环境、SSH 端口转发和可选的 HTTPS 配置。
+
+[双人讲稿](https://github.com/Abyss-sword/Voice-Guard/blob/ae7dd0450ff9f48f6d827abbc16627e2ec2be198/deliverables/石锐杰_线上答辩讲稿.md) · [答疑 PPT](https://github.com/Abyss-sword/Voice-Guard/blob/ae7dd0450ff9f48f6d827abbc16627e2ec2be198/deliverables/A036-Voice-Guard-答疑.pptx) · [五组复核包](https://github.com/Abyss-sword/Voice-Guard/blob/ae7dd0450ff9f48f6d827abbc16627e2ec2be198/deliverables/VoiceGuard-A036-五组复核.zip)
 
 ## 本机运行
 
@@ -40,7 +42,7 @@ python3.12 -m venv .venv
 .venv/bin/python algorithms/group_a036_voice_guard/local.py
 ```
 
-[启动脚本](algorithms/group_a036_voice_guard/local.py) 首次运行会下载[算法源码](https://github.com/Abyss-sword/Voice-Guard/tree/00e852f74177bc1630d0c1c3b51f25c22269f782)，将模型和参考录音解压到 `.local-a036/Voice-Guard/`。打开[本机健康检查](http://127.0.0.1:8020/health)，看到 `status` 为 `ok` 后，保留这个终端。
+[启动脚本](algorithms/group_a036_voice_guard/local.py) 首次运行会下载[算法源码](https://github.com/Abyss-sword/Voice-Guard/tree/ae7dd0450ff9f48f6d827abbc16627e2ec2be198)，将模型和参考录音解压到 `.local-a036/Voice-Guard/`。打开[本机健康检查](http://127.0.0.1:8020/health)，看到 `status` 为 `ok` 后，保留这个终端。
 
 ### 第三步 · 终端 B 启动网页
 
@@ -87,17 +89,17 @@ npm.cmd run dev -- --port 5173 --strictPort
 
 - Jingyang Li 等，IJCAI 2023：[Voice Guard: Protecting Voice Privacy with Strong and Imperceptible Adversarial Perturbation in the Time Domain](https://www.ijcai.org/proceedings/2023/535)。
 - 方法参考：[作者代码 bd7bc56](https://github.com/WHUB401/Voice-Guard/tree/bd7bc56ab8c2b9607e7e6e873e24c0b5b9ce9c86)、[AdaIN-VC d1cad9f](https://github.com/jjery2243542/adaptive_voice_conversion/tree/d1cad9fb4eff74ca56714f9a2527124132fb1ed7)（[Apache 2.0](https://github.com/jjery2243542/adaptive_voice_conversion/blob/d1cad9fb4eff74ca56714f9a2527124132fb1ed7/LICENSE)）。
-- [算法源码 00e852f](https://github.com/Abyss-sword/Voice-Guard/tree/00e852f74177bc1630d0c1c3b51f25c22269f782)。样例来自 [CSTR VCTK](https://doi.org/10.7488/ds/2645)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)），经重采样、裁剪、保护和转换，见[样例来源](public/samples/group_a036_voice_guard/sample-provenance.json)。
+- [算法源码 ae7dd04](https://github.com/Abyss-sword/Voice-Guard/tree/ae7dd0450ff9f48f6d827abbc16627e2ec2be198)。样例来自 [CSTR VCTK](https://doi.org/10.7488/ds/2645)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)），经重采样、裁剪、保护和转换，见[样例来源](public/samples/group_a036_voice_guard/sample-provenance.json)。
 
 ## 实现
 
-我们复现了论文的[两阶段优化](https://github.com/Abyss-sword/Voice-Guard/blob/00e852f74177bc1630d0c1c3b51f25c22269f782/vguard/attack.py)，并在此基础上做了三项改动。
+我们复现了论文的[两阶段优化](https://github.com/Abyss-sword/Voice-Guard/blob/ae7dd0450ff9f48f6d827abbc16627e2ec2be198/vguard/attack.py)，并在此基础上做了三项改动。
 
 - **谱投影**限制各时频点的扰动强度。输出时恢复录音首尾，减少轻声词被误剪的情况。
 - **合成反馈**让模型先模仿几句话，再根据模仿音的声纹调整扰动。
 - **自适应预算**对仍容易被模仿的录音放宽扰动上限。复核后，只有模仿更难且发布音仍匹配本人，才采用新版。
 
-[推理流程](https://github.com/Abyss-sword/Voice-Guard/blob/00e852f74177bc1630d0c1c3b51f25c22269f782/vguard/online.py) · [网页工作台](src/components/Workbench.jsx) · [接口适配器](algorithms/group_a036_voice_guard/adapter.py)
+[推理流程](https://github.com/Abyss-sword/Voice-Guard/blob/ae7dd0450ff9f48f6d827abbc16627e2ec2be198/vguard/online.py) · [网页工作台](src/components/Workbench.jsx) · [接口适配器](algorithms/group_a036_voice_guard/adapter.py)
 
 ## 输入、输出与参数
 
@@ -134,16 +136,28 @@ npm.cmd run dev -- --port 5173 --strictPort
 
 [试听 p228 三段合成音](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/deliverables/audio/p228-三段合成音.wav)，依次为未保护、快速谱投影和加入合成反馈。三段转写都正确，声纹依次匹配 p228、p228、p230。
 
-固定参数后，从同一批 20 位说话人中各另抽 2 条录音。160 组未保护转换中，46 组同时通过声纹、音质和转写检查。VG 快速复现、快速谱投影、加入合成反馈、再调扰动预算分别防住 4、30、35、38 组（最终 82.6%）。自适应调整比固定预算多防住 3 组，36/40 条发布音合格。此前 200 条回测为 184/213（86.4%），含 40 条开发录音。
+### 增加迭代步数有多大帮助？
+
+同一批 20 名说话人各取两段新录音，每段配四句话。160 组中，46 组在保护前能成功模仿本人。以下五组配置共用这 46 组对照。网页的「原始 VG」对应前两行，关闭快速模式即可切换到完整步数。
+
+| 方法 | 完整防护 | 发布音合格 | 发布音预测 MOS | 发布音平均词错误率 |
+| --- | ---: | ---: | ---: | ---: |
+| VG 快速步数 | 4/46（8.7%） | 3/40 | 2.879 | 24.91% |
+| VG 完整步数 | 6/46（13.0%） | 4/40 | 2.931 | 28.87% |
+| 快速谱投影 | 30/46（65.2%） | 36/40 | 4.051 | 1.67% |
+| 加入合成反馈 | 35/46（76.1%） | 36/40 | 4.038 | 1.67% |
+| 自适应谱投影与合成反馈 | 38/46（82.6%） | 36/40 | 4.024 | 1.67% |
+
+把原始 VG 从 300 步和每轮 200 步提高到 3,000 步和每轮 1,500 步，每条录音的平均优化时间从 32.4 秒增至 186.3 秒。多防住的两组来自同一条录音。完整步数下仍只有 4 条发布音合格。后三种配置都有相同的 36 条发布音达标，反馈和预算调整让防护成功数从 30 组增至 38 组。
 
 要从逐组记录重新统计结果，首次启动后在前端仓库根目录运行以下命令。Windows 可将 `python` 换成 `py -3.12`，Linux 可换成 `python3.12`。脚本只依赖 Python 标准库。
 
 ```sh
 cd .local-a036/Voice-Guard
-python tools/paired_report.py
+python tools/paired_full_report.py --read docs/evidence/2026-12-13-blind/vg-full.json
 ```
 
-四种方案的 `eligible` 都应为 46，`success` 依次为 4、30、35、38。网页实际运行单条推理，使用 ECAPA 比较声纹。重新生成整批实验还需要完整语料和独立评价模型，详见[四组实验说明](https://github.com/Abyss-sword/Voice-Guard/blob/00e852f74177bc1630d0c1c3b51f25c22269f782/docs/39_新录音四组对照.md)。
+`original` 下的 `vg`、`projection`、`feedback`、`adaptive` 应分别为 4、30、35、38 组成功，`full` 下的 `success` 为 6。网页实际运行单条推理，使用 ECAPA 比较声纹。重新生成整批实验还需要完整语料和独立评价模型，详见[五组实验说明](https://github.com/Abyss-sword/Voice-Guard/blob/ae7dd0450ff9f48f6d827abbc16627e2ec2be198/docs/40_VG完整步数对照.md)。
 
 ## 运行环境与测试
 
@@ -153,6 +167,6 @@ python tools/paired_report.py
 
 ## 相关资料
 
-- [实验分析与逐组评分](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/docs/39_新录音四组对照.md) · [报告源码、讲稿与复核材料](https://github.com/Abyss-sword/Voice-Guard/tree/codex/huawei-ecs-reproduction/deliverables) · [浏览器验证记录](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/docs/evidence/2026-12-12-expanded/browser-verification.json)
+- [实验分析与逐组评分](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/docs/40_VG完整步数对照.md) · [报告源码、讲稿与复核材料](https://github.com/Abyss-sword/Voice-Guard/tree/codex/huawei-ecs-reproduction/deliverables) · [浏览器验证记录](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/docs/evidence/2026-12-12-expanded/browser-verification.json)
 - [模型与数据来源](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/docs/32_资源索引与恢复.md) · [接口说明](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/platform/README-group.md) · [云端部署](docs/A036-cloud.md)
 - [平台使用说明](docs/使用说明.md) · [算法接入规范](docs/算法接入规范.md) · [接入自查](docs/接入自查清单.md) · [提交指南](docs/算法提交指南.md) · [小组 README 模板](docs/小组README模板.md) · [贡献说明](CONTRIBUTING.md)
