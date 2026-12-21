@@ -34,3 +34,16 @@ test('本地地址替换只影响 A036，线上配置和其他组保持原样', 
   const other = { ...method, id: 'another_method' };
   assert.equal(resolveBuiltin(other, 'localhost'), other);
 });
+
+test('A036 自定义云端地址覆盖本机默认值，进度与结果保留同一代理前缀', () => {
+  const target = 'https://lab.example.edu/voice/api/process';
+  const cloud = resolveBuiltin(method, 'localhost', target);
+  assert.equal(cloud.adapter.endpoint, target);
+  assert.equal(new URL('./progress/test', target).href, 'https://lab.example.edu/voice/api/progress/test');
+  assert.equal(new URL('./files/job/audio.wav', target).href, 'https://lab.example.edu/voice/api/files/job/audio.wav');
+  assert.equal(resolveBuiltin(method, 'localhost', 'http://127.0.0.1:18020/process').adapter.endpoint, 'http://127.0.0.1:18020/process');
+  assert.equal(resolveBuiltin(method, 'localhost', '/api/process').adapter.endpoint, 'http://localhost/api/process');
+  for (const invalid of ['https://example.com/api', 'file:///process', '//example.com/process', 'https://user:password@example.com/process']) {
+    assert.throws(() => resolveBuiltin(method, 'localhost', invalid));
+  }
+});

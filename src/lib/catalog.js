@@ -20,11 +20,19 @@ export function removeLocalMethod(id) {
   localStorage.setItem(storageKey, JSON.stringify(readLocalMethods().filter(method => method.id !== id)));
 }
 
-// Keep the submitted manifest usable on the hosted site. A local classroom
-// checkout must never send A036 uploads to the public service implicitly.
-export function resolveBuiltin(method, hostname) {
-  if (method.id !== 'group_a036_voice_guard' || !['127.0.0.1', 'localhost', '[::1]'].includes(hostname)) return method;
-  return { ...method, adapter: { ...method.adapter, endpoint: 'http://127.0.0.1:8020/process' } };
+// An explicit build/dev override takes precedence over the loopback default.
+export function resolveBuiltin(method, hostname, override = '') {
+  if (method.id !== 'group_a036_voice_guard') return method;
+  const local = ['127.0.0.1', 'localhost', '[::1]'].includes(hostname);
+  let endpoint = override.trim();
+  if (!endpoint && !local) return method;
+  endpoint ||= 'http://127.0.0.1:8020/process';
+  const url = new URL(endpoint, globalThis.location?.origin ?? 'http://localhost');
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash ||
+      !url.pathname.endsWith('/process') || (!/^https?:\/\//.test(endpoint) && !/^\/(?!\/)/.test(endpoint))) {
+    throw new Error('VITE_A036_ENDPOINT 应为以 /process 结尾的 HTTP(S) 地址或站内路径');
+  }
+  return { ...method, adapter: { ...method.adapter, endpoint: url.href } };
 }
 
 export async function loadCatalog(signal) {
@@ -34,7 +42,7 @@ export async function loadCatalog(signal) {
   const settled = await Promise.allSettled(filenames.map(async filename => {
     const result = await fetch(assetUrl(`methods/${filename}`), { signal });
     if (!result.ok) throw new Error(`${filename} 加载失败。`);
-    return resolveBuiltin(validateManifest(await result.json()), location.hostname);
+    return resolveBuiltin(validateManifest(await result.json()), location.hostname, import.meta.env.VITE_A036_ENDPOINT);
   }));
   const methods = settled.filter(item => item.status === 'fulfilled').map(item => item.value);
   const warnings = settled.filter(item => item.status === 'rejected').map(item => item.reason.message);

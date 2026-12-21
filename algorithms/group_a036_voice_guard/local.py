@@ -34,12 +34,32 @@ def checkout(path):
         raise SystemExit(f'Incomplete Voice Guard checkout at {path}.')
 
 
+def validate_device(device):
+    if device == 'cpu':
+        return
+    import torch
+    if not torch.cuda.is_available():
+        raise SystemExit('CUDA unavailable. Check nvidia-smi and the PyTorch wheel, or select --device cpu.')
+    try:
+        torch.ones(1, device='cuda').sum().item()
+    except RuntimeError as exc:
+        raise SystemExit(f'CUDA test failed: {exc}') from exc
+    print('GPU:', torch.cuda.get_device_name(0), 'PyTorch:', torch.__version__,
+          'CUDA:', torch.version.cuda, flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--bundle', type=Path, default=ROOT / 'VoiceGuard-A036.zip')
     ap.add_argument('--source', type=Path, help='Existing backend Git checkout at the pinned revision')
     ap.add_argument('--device', choices=('cpu', 'cuda'), default='cpu')
+    ap.add_argument('--port', type=int, default=8020, help='Loopback API port on the inference host')
+    ap.add_argument('--threads', type=int, default=2, help='CPU threads for math libraries')
     args = ap.parse_args()
+    if not 1 <= args.port <= 65535:
+        ap.error('--port must be in 1..65535')
+    if args.threads < 1:
+        ap.error('--threads must be positive')
     if not (3, 10) <= sys.version_info[:2] <= (3, 12):
         ap.error('Use Python 3.10, 3.11 or 3.12 in a virtual environment.')
     bundle = args.bundle.resolve()
@@ -54,14 +74,15 @@ def main():
     if args.source and not args.source.is_dir():
         ap.error('--source must be an existing checkout of Voice-Guard')
     source = args.source.resolve() if args.source else DEFAULT_SOURCE
-    checkout(source)
     # A non-empty, verified bundle is passed explicitly. No ECS or Hugging Face downloads.
-    os.environ.update(HF_HUB_OFFLINE='1', OMP_NUM_THREADS='2', MKL_NUM_THREADS='2',
+    os.environ.update(HF_HUB_OFFLINE='1', OMP_NUM_THREADS=str(args.threads), MKL_NUM_THREADS=str(args.threads),
                       OPENBLAS_NUM_THREADS='1', PYTHONUTF8='1')
-    print('Local A036 API: http://127.0.0.1:8020/health', flush=True)
+    validate_device(args.device)
+    checkout(source)
+    print(f'Local A036 API: http://127.0.0.1:{args.port}/health', flush=True)
     print('Results:', source / 'outputs/platform_jobs', flush=True)
     subprocess.run([sys.executable, 'scripts/demo.py', '--device', args.device,
-                    '--bundle', str(bundle)], cwd=source, check=True)
+                    '--bundle', str(bundle), '--port', str(args.port)], cwd=source, check=True)
 
 
 if __name__ == '__main__':

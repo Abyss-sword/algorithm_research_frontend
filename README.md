@@ -1,8 +1,16 @@
 # A036 · Voice Guard 语音隐私主动防御
 
-**本地复现只需 CPU，无需华为云账号、SSH 或 CUDA。** 首次联网安装依赖、下载网盘权重和算法源码，之后推理和下载结果都在本机完成。
+**两种验收方式**　[本机 CPU](#本机运行) · [自己的云服务器（GPU 或 CPU）](docs/A036-cloud.md)。均不需要本组的华为云账号。首次联网安装依赖、下载网盘权重和算法源码，之后即可在所选机器上推理。
 
 [百度网盘权重](https://pan.baidu.com/s/1LGt1YAlMahOmymow0jpfCw?pwd=9ibs)（提取码 `9ibs`） · [课程 PR #7](https://github.com/lym-lab/algorithm_research_frontend/pull/7) · [实验报告](https://github.com/Abyss-sword/Voice-Guard/blob/00e852f74177bc1630d0c1c3b51f25c22269f782/deliverables/石锐杰2665_张书瑞1984_Voice%20Guard.pdf) · [答辩 PPT](https://github.com/Abyss-sword/Voice-Guard/blob/00e852f74177bc1630d0c1c3b51f25c22269f782/deliverables/A036-Voice-Guard-WPS.pptx)
+
+## 用自己的云服务器复现
+
+**[云端复现指南（从选机器到真实音频验收）](docs/A036-cloud.md)**。本组用华为云 Ubuntu 22.04、Python 3.10.12、Tesla T4 和 PyTorch 2.5.1+cu124。其他 Linux x86-64 机器可按驱动选 `cu118`、`cu121`、`cu124`，没有显卡可用 `cpu`。不需要本组账号、私钥或云端地址。
+
+推荐将推理服务放在自己的服务器上，助教电脑运行网页。指南从 SSH 登录、传输权重开始，给出 [cloud.sh](algorithms/group_a036_voice_guard/cloud.sh) 的安装、运行、检查命令，以及如何映射端口、配置同域 HTTPS 和排错。服务器端 `A036_PORT` 控制监听端口，网页端 `VITE_A036_ENDPOINT` 指定实际接口。用浏览器时先核对工作台显示的接口地址。
+
+[Ubuntu 推理检查记录](algorithms/group_a036_voice_guard/ubuntu-check.json) · [本组 T4 原始环境记录](https://github.com/Abyss-sword/Voice-Guard/blob/00e852f74177bc1630d0c1c3b51f25c22269f782/docs/evidence/2026-11-09-discriminant/runtime-environment.json)
 
 ## 本机运行
 
@@ -57,7 +65,7 @@ npm.cmd ci --no-audit --no-fund
 npm.cmd run dev -- --port 5173 --strictPort
 ```
 
-打开 **[本机 Voice Guard 工作台](http://127.0.0.1:5173/#/methods/group_a036_voice_guard)**。看到“本机推理 · 127.0.0.1:8020”即可。用 `127.0.0.1` 或 `localhost` 访问时，[前端](src/lib/catalog.js) 自动把 A036 的上传、进度和结果下载指向本机，无需改 JSON。本机接口不可用时会报错，不会转发给云端。
+打开 **[本机 Voice Guard 工作台](http://127.0.0.1:5173/#/methods/group_a036_voice_guard)**。看到“推理接口 · 127.0.0.1:8020”即可。未设置 `VITE_A036_ENDPOINT` 且用 `127.0.0.1` 或 `localhost` 访问时，[前端](src/lib/catalog.js) 自动把 A036 的上传、进度和结果下载指向本机，无需改 JSON。本机接口不可用时会报错，不会转发给云端。
 
 ### 第四步 · 用短录音跑通一次
 
@@ -163,10 +171,10 @@ python tools/paired_report.py
 
 ## 验证与附加文档
 
-[本地 CPU 验证记录](algorithms/group_a036_voice_guard/local-check.json)包括 p225 真实推理各阶段、下载文件大小和声纹相似度。测试时浏览器只允许访问本机，Python 依赖由本机缓存的安装包安装。Linux 命令供参考，本次未在 Linux CPU 环境复测。
+[本地 CPU 验证记录](algorithms/group_a036_voice_guard/local-check.json)包括 p225 真实推理各阶段、下载文件大小和声纹相似度。测试时浏览器只允许访问本机，Python 依赖由本机缓存的安装包安装。另在 Ubuntu 22.04（WSL）完成了 CPU 实测，见[云端指南](docs/A036-cloud.md)。
 
 - 前端根目录运行 `npm test` 和 `npm run build`，检查接口路由、文件处理与生产构建。
 - [GitHub Pages 在线试听](https://miruikediyikeai.github.io/voice-guard-a036/)提供预录样例。该站点的实时计算需要云主机在线，本地验收请用本文的本机工作台。
 - [实验分析与逐组评分](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/docs/39_新录音四组对照.md) · [报告源码、讲稿与复核材料](https://github.com/Abyss-sword/Voice-Guard/tree/codex/huawei-ecs-reproduction/deliverables) · [浏览器验证记录](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/docs/evidence/2026-12-12-expanded/browser-verification.json)
-- [模型来源与校验值](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/docs/32_资源索引与恢复.md) · [接口说明](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/platform/README-group.md) · [云端部署](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/deploy/README.md)
+- [模型来源与校验值](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/docs/32_资源索引与恢复.md) · [接口说明](https://github.com/Abyss-sword/Voice-Guard/blob/codex/huawei-ecs-reproduction/platform/README-group.md) · [云端部署](docs/A036-cloud.md)
 - [平台使用说明](docs/使用说明.md) · [算法接入规范](docs/算法接入规范.md) · [接入自查](docs/接入自查清单.md) · [提交指南](docs/算法提交指南.md) · [小组 README 模板](docs/小组README模板.md) · [贡献说明](CONTRIBUTING.md)

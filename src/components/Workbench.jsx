@@ -52,7 +52,7 @@ export default function Workbench({ method, example }) {
   const sampleController = useRef(null);
   const started = useRef(0);
   const resultRef = useRef(null);
-  const localVoiceGuard = method.id === 'group_a036_voice_guard' && method.adapter.endpoint === 'http://127.0.0.1:8020/process';
+  const voiceGuardUrl = method.id === 'group_a036_voice_guard' && method.adapter.type === 'http' ? new URL(method.adapter.endpoint) : null;
   const processing = status === 'processing';
   useEffect(() => () => { controller.current?.abort(); sampleController.current?.abort(); }, []);
   useEffect(() => {
@@ -118,7 +118,7 @@ export default function Workbench({ method, example }) {
     }
   }
   return <section className="workbench section_space" id="workspace">
-    <div className="section_heading"><div><span className="eyebrow">YOUR WORKSPACE</span><h2>上传素材，运行你的方法</h2><p>选择文件，再填写此方法需要的参数。</p></div><span className="pill"><ShieldCheck size={15} />{method.adapter.type === 'browser' ? '素材在浏览器本地处理' : localVoiceGuard ? '本机推理 · 127.0.0.1:8020' : '调用该组提供的算法服务'}</span></div>
+    <div className="section_heading"><div><span className="eyebrow">YOUR WORKSPACE</span><h2>上传素材，运行你的方法</h2><p>选择文件，再填写此方法需要的参数。</p></div><span className="pill"><ShieldCheck size={15} />{method.adapter.type === 'browser' ? '素材在浏览器本地处理' : voiceGuardUrl ? `推理接口 · ${voiceGuardUrl.host}` : '调用该组提供的算法服务'}</span></div>
     <form onSubmit={run} noValidate>
       <div className="workspace_grid">
         <div className="panel upload_panel"><div className="panel_title"><span className="step_number">01</span><h3>输入素材</h3><button type="button" className="text_button" disabled={processing || loadingSample} onClick={useSample}>{loadingSample ? <Loader2 size={15} className="spin" /> : <Play size={15} />}用样例试一试</button></div>
