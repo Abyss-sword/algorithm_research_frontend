@@ -61,7 +61,7 @@ npm.cmd run dev -- --port 5173 --strictPort
 2. 点击「开始处理」。在 i5-1240P 笔记本上，首次 CPU 运行约需 9 分钟。页面会显示当前进度。
 3. 结果区会出现 5 段音频和 `report.json`。先听原音和保护音，再听两段模仿音。若提示“原音合成时已不匹配该声纹”，表示模型在保护前就没能模仿本人，这次结果不能计为防护成功。
 
-想试自适应谱投影，可以改选「本人录音 · p245」，再点一次「用样例试一试」。这个方法会多次试合成，耗时更长。上传自己的录音时，说话人编号留空即可。
+想试自适应谱投影，可以改选「模仿结果 · p234」，再点一次「用样例试一试」。页面会同时载入本人录音 `p234_116` 和参考句 `p226_004`。运行后比较两段 VC 转换结果，留意后半句 “a big toy frog for the kids”。上传自己的录音时，说话人编号留空即可。
 
 结果保存在 `.local-a036/Voice-Guard/outputs/platform_jobs/<任务编号>/`，其中包含原音。下载后可以删除对应目录。取消等待不会中断已开始的计算。两个终端分别按 `Ctrl+C` 停止服务。下次启动只需执行各自的最后一条命令。
 
@@ -115,7 +115,7 @@ npm.cmd run dev -- --port 5173 --strictPort
 | `method` | select | `vg`、`vg-fast`、`vg-feedback`、`vg-adaptive`，网页默认最后一项 | 原始 VG、快速谱投影、合成反馈或自适应预算 |
 | `eps` | number | 0.05，0.02–0.30，步长 0.01 | 控制扰动强度 |
 | `fast_mode` | boolean | `true` | 开启时第一阶段 300 步，第二阶段每轮最多 200 步。关闭后分别为 3000、1500 步 |
-| `target_speaker` | text | 留空，最多 16 字符 | 留空使用本次上传原音作参考。已注册样例可填 `p245` |
+| `target_speaker` | text | 留空，最多 16 字符 | 留空使用本次上传原音作参考。已注册样例可填 `p234` |
 | `preserve_context` | boolean | 网页默认 `true` | 开启时接回裁剪区以外的原声 |
 
 | 输出 | 内容 |
@@ -129,8 +129,8 @@ npm.cmd run dev -- --port 5173 --strictPort
 | 样例 | 输入 | 实际输出 | 参数与观察重点 |
 | --- | --- | --- | --- |
 | p225_040 | [原音](public/samples/group_a036_voice_guard/input.wav) | [保护音](public/samples/group_a036_voice_guard/output_defended.wav) · [合成音](public/samples/group_a036_voice_guard/output_converted.wav) | `vg-projected`、`eps=0.05`、`target_speaker=p225`，关闭快速模式和首尾保留。保护音匹配 p225，合成音匹配 p246。 |
-| p245_098 | [原音](public/samples/group_a036_voice_guard/p245-input.wav) | [自适应保护音](public/samples/group_a036_voice_guard/p245-defended.wav) | 离线实验，保护前后均匹配 p245。 |
-| p245_098 × p227_002 | [原音合成](public/samples/group_a036_voice_guard/p245-clean-vc.wav) | [保护音合成](public/samples/group_a036_voice_guard/p245-protected-vc.wav) | 同句转写均正确，GE2E 从 p245 变为 p246。 |
+| p234_116 | [原音](public/samples/group_a036_voice_guard/p234-input.wav) | [自适应保护音](public/samples/group_a036_voice_guard/p234-defended.wav) | 网页实跑，保护前后均匹配 p234。 |
+| p234_116 × p226_004 | [原音合成](public/samples/group_a036_voice_guard/p234-clean-vc.wav) | [保护音合成](public/samples/group_a036_voice_guard/p234-protected-vc.wav) | [参考句](public/samples/group_a036_voice_guard/p226-content.wav)不变，两段合成音转写都正确，ECAPA 相似度从 0.579 降到 0.065。 |
 
 以上为预先生成的试听样例。p225 的 `vg-projected` 是早期额外细化 1,000 步的配置，首次本地运行使用 `vg-fast`，结果可以不同。p225 试听样例用 p226_002 作转换内容。页面第二段留空时由服务选取，合成的句子可能不同。
 

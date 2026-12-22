@@ -50,6 +50,7 @@ export default function Workbench({ method, example }) {
   const [loadingSample, setLoadingSample] = useState(false);
   const controller = useRef(null);
   const sampleController = useRef(null);
+  const sampleReference = useRef(null);
   const started = useRef(0);
   const resultRef = useRef(null);
   const voiceGuardUrl = method.id === 'group_a036_voice_guard' && method.adapter.type === 'http' ? new URL(method.adapter.endpoint) : null;
@@ -61,7 +62,9 @@ export default function Workbench({ method, example }) {
     return () => clearInterval(interval);
   }, [processing]);
   function clearResult() { setResult(null); setErrors({}); setError(''); setStatus('uploaded'); }
-  function chooseFile(name, file) { clearResult(); setFiles(previous => ({ ...previous, [name]: file }));
+  function chooseFile(name, file) { clearResult();
+    const clearExample = name === 'defend_audio' && files.adv_audio === sampleReference.current;
+    setFiles(previous => ({ ...previous, ...(clearExample ? { adv_audio: null } : {}), [name]: file }));
     if (method.id === 'group_a036_voice_guard' && name === 'defend_audio') {
       setValues(previous => ({ ...previous, target_speaker: '' }));
     } }
@@ -71,6 +74,22 @@ export default function Workbench({ method, example }) {
     sampleController.current?.abort(); sampleController.current = active;
     setLoadingSample(true); setError('');
     try {
+      // A VC preview compares two outputs. Rerun from the original recordings.
+      if (method.id === 'group_a036_voice_guard' && example.run_inputs) {
+        const pair = await Promise.all(['defend_audio', 'adv_audio'].map(async name => {
+          const src = example.run_inputs[name];
+          if (!/^samples\/group_a036_voice_guard\/[\w-]+\.wav$/.test(src)) throw new Error('样例路径无效。');
+          const response = await fetch(assetUrl(src), { signal: active.signal, credentials: 'omit' });
+          if (!response.ok) throw new Error('无法载入样例录音。');
+          return new File([await response.blob()], src.split('/').pop(), { type: 'audio/wav' });
+        }));
+        active.signal.throwIfAborted();
+        clearResult();
+        sampleReference.current = pair[1];
+        setFiles({ defend_audio: pair[0], adv_audio: pair[1] });
+        setValues({ ...defaultsFor(method), ...example.parameters });
+        return;
+      }
       const required = method.inputs.filter(input => input.required);
       const input = method.inputs.length === 1 ? method.inputs[0] : required.length === 1 ? required[0] : null;
       if (input?.kind !== example.input.kind) throw new Error('请按各输入框手动选择样例素材。');
