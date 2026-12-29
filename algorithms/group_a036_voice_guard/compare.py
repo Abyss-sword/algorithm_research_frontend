@@ -32,6 +32,8 @@ def run(base, example, method):
         response.raise_for_status()
         (dest / Path(item['filename']).name).write_bytes(response.content)
     scores = meta['similarities']
+    if len(result['artifacts']) != 6 or any(scores.get(k) is None for k in ('original','defended','conv_clean','conv_def')):
+        raise RuntimeError(f'Incomplete audio or ECAPA scores. Check {dest / "report.json"} and the server log.')
     print(result['message'])
     print('ECAPA (original -> protected):', scores['original'], '->', scores['defended'])
     print('ECAPA (VC before -> after):  ', scores['conv_clean'], '->', scores['conv_def'])

@@ -89,15 +89,12 @@ def main():
     validate_device(args.device)
     print(f'Local A036 API: http://127.0.0.1:{args.port}/health', flush=True)
     print('Results:', RUNTIME / 'outputs/platform_jobs', flush=True)
-    # Keep editable Python modules separate from extracted resources and uploaded audio.
-    subprocess.run([sys.executable, '-u', 'adapter.py', '--device', args.device,
+    # ECAPA's packaged YAML resolves checkpoints/ecapa-local relative to the process.
+    subprocess.run([sys.executable, '-u', METHOD / 'adapter.py', '--device', args.device,
                     '--host', '127.0.0.1', '--port', str(args.port),
-                    '--model-dir', RUNTIME / 'checkpoints/adain-vc-official',
-                    '--ecapa-dir', RUNTIME / 'checkpoints/ecapa-local',
-                    '--registry', RUNTIME / 'outputs/registry.npz',
-                    '--attack-registry', RUNTIME / 'outputs/registry_vc.npz',
-                    '--vctk', RUNTIME / 'data/VCTK22',
-                    '--out-dir', RUNTIME / 'outputs/platform_jobs'], cwd=METHOD, check=True)
+                    '--model-dir', 'checkpoints/adain-vc-official',
+                    '--registry', 'outputs/registry.npz', '--attack-registry', 'outputs/registry_vc.npz',
+                    '--vctk', 'data/VCTK22'], cwd=RUNTIME, check=True)
 
 
 if __name__ == '__main__':
