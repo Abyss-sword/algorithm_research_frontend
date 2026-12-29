@@ -18,3 +18,7 @@ __pycache__/
 .venv/
 .local-a036/
 VoiceGuard-A036*.zip
+algorithms/group_a036_voice_guard/checkpoints/
+algorithms/group_a036_voice_guard/data/
+*.ckpt
+*.npz

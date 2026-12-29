@@ -10,7 +10,6 @@ device=${A036_DEVICE:-cpu}
 variant=${A036_TORCH:-cpu}
 bundle=${A036_BUNDLE:-VoiceGuard-A036.zip}
 threads=${A036_THREADS:-2}
-source_dir=${A036_SOURCE:-.local-a036/Voice-Guard}
 case "$device" in
   cpu) ;;
   cuda) if [[ -z ${A036_TORCH:-} ]]; then variant=cu124; fi ;;
@@ -34,14 +33,13 @@ case "${1:-help}" in
     ;;
   run)
     args=(--device "$device" --port "$port" --threads "$threads" --bundle "$bundle")
-    if [[ -n ${A036_SOURCE:-} ]]; then args+=(--source "$source_dir"); fi
     exec "$py" -u "$method/local.py" "${args[@]}"
     ;;
   check)
     base="http://127.0.0.1:$port"
     curl -fsS --max-time 10 "$base/health"
     echo
-    exec "$py" "$source_dir/tools/verify_platform_api.py" --base "$base" \
+    exec "$py" "$method/tools/verify_platform_api.py" --base "$base" \
       --audio public/samples/group_a036_voice_guard/input.wav --native-upload --method vg-fast \
       --out outputs/cloud-check
     ;;

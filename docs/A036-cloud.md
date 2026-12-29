@@ -1,6 +1,6 @@
 # Voice Guard 云端部署
 
-[回到提交说明](../README.md) · [启动脚本](../algorithms/group_a036_voice_guard/cloud.sh) · [后端版本](https://github.com/Abyss-sword/Voice-Guard/tree/ae7dd0450ff9f48f6d827abbc16627e2ec2be198) · [原实验环境记录](https://github.com/Abyss-sword/Voice-Guard/blob/ae7dd0450ff9f48f6d827abbc16627e2ec2be198/docs/evidence/2026-11-09-discriminant/runtime-environment.json)
+[回到提交说明](../README.md) · [启动脚本](../algorithms/group_a036_voice_guard/cloud.sh) · [算法与实验](../algorithms/group_a036_voice_guard/README.md)
 
 下面以本地运行网页、服务器运行模型为例。通过 SSH 转发端口就能在浏览器中访问模型，无需申请域名或公开推理端口。前后端都部署在云端的情况见第 6 节。
 
@@ -92,9 +92,9 @@ bash algorithms/group_a036_voice_guard/cloud.sh setup
 bash algorithms/group_a036_voice_guard/cloud.sh run
 ```
 
-首次启动会验证约 120 MB 的网盘包，获取固定提交 `ae7dd0450ff9f48f6d827abbc16627e2ec2be198`，将模型、两个注册库和参考录音恢复至 `.local-a036/Voice-Guard/`。GPU 模式还会打印显卡型号和运行时。看到 `Uvicorn running on http://127.0.0.1:端口` 后进入下一步。服务只监听服务器本机。
+首次启动会验证约 120 MB 的网盘包，将模型、两个注册库和参考录音恢复至 `.local-a036/runtime/`。GPU 模式还会打印显卡型号和运行时。看到 `Uvicorn running on http://127.0.0.1:端口` 后进入下一步。服务只监听服务器本机。
 
-重新登录后，先 `cd` 到刚才的项目目录，执行 `source .env.a036-server` 和 `bash algorithms/group_a036_voice_guard/cloud.sh run` 即可。切换框架构建时，换一个 `A036_VENV` 再执行 `setup`。`A036_SOURCE` 可选，用来指向已检出上述提交的完整算法 Git 仓库。相对路径均从前端仓库根目录解析。
+重新登录后，先 `cd` 到刚才的项目目录，执行 `source .env.a036-server` 和 `bash algorithms/group_a036_voice_guard/cloud.sh run` 即可。切换框架构建时，换一个 `A036_VENV` 再执行 `setup`。算法随前端分支提供。相对路径均从前端仓库根目录解析。
 
 ## 4. 转发端口并启动网页
 
@@ -147,7 +147,7 @@ source .env.a036-server
 bash algorithms/group_a036_voice_guard/cloud.sh check
 ```
 
-看到 `Real HTTP request and all six downloads passed` 表示通过。检查脚本用 p225 的短录音跑快速谱投影，**留空注册编号**，同时检查服务健康状态并下载六个文件到 `outputs/cloud-check/`。它与网页 p225 预填编号的测试条件略有不同。原始任务目录是 `.local-a036/Voice-Guard/outputs/platform_jobs/<任务编号>/`，若指定 `A036_SOURCE` 则位于对应源码目录下。结果含原声，测试结束可自行清理。取消网页等待不会中断已经开始的服务器计算。
+看到 `Real HTTP request and all six downloads passed` 表示通过。检查脚本用 p225 的短录音跑快速谱投影，**留空注册编号**，同时检查服务健康状态并下载六个文件到 `outputs/cloud-check/`。它与网页 p225 预填编号的测试条件略有不同。原始任务目录是 `.local-a036/runtime/outputs/platform_jobs/<任务编号>/`。结果含原声，测试结束可自行清理。取消网页等待不会中断已经开始的服务器计算。
 
 ### 复核实验统计
 
@@ -155,12 +155,10 @@ bash algorithms/group_a036_voice_guard/cloud.sh check
 
 ```bash
 source .env.a036-server
-PYTHON_ABS=$(realpath -s "$A036_VENV/bin/python")
-cd "${A036_SOURCE:-.local-a036/Voice-Guard}"
-"$PYTHON_ABS" tools/paired_full_report.py --read docs/evidence/2026-12-13-blind/vg-full.json
+"$A036_VENV/bin/python" algorithms/group_a036_voice_guard/local.py --review
 ```
 
-`original` 保留原四组结果（4、30、35、38 组成功），`full` 是关闭快速模式的 VG（6/46）。五组共用 46 组有效对照。网页对单次上传计算 ECAPA 相似度，不能直接得出 82.6%。要从原始语料重跑整批实验，还需 VCTK 音频与转写、目标嵌入库、GE2E、MOSNet 和 Whisper small.en 等资源。120 MB 包用于推理，未包含整批评测资源。详见[实验设计及重跑条件](https://github.com/Abyss-sword/Voice-Guard/blob/ae7dd0450ff9f48f6d827abbc16627e2ec2be198/docs/40_VG完整步数对照.md)。
+五行依次应防住 4、6、30、35、38 组。网页对单次上传计算 ECAPA 相似度，不能直接得出 82.6%。要从原始语料重跑整批实验，还需 VCTK 音频与转写、目标嵌入库、GE2E、MOSNet 和 Whisper small.en 等资源。120 MB 包用于推理，未包含整批评测资源。详见[实验设计及重跑条件](../algorithms/group_a036_voice_guard/docs/40_VG完整步数对照.md)。
 
 ## 6. 可选部署方式
 
@@ -265,7 +263,7 @@ echo "https://$SITE_HOST/#/methods/group_a036_voice_guard"
 | `CUDA unavailable` 或 CUDA 运算失败 | 在实际运行服务的终端运行 `nvidia-smi`。检查实例是否挂载 GPU、驱动是否兼容轮子、`CUDA_VISIBLE_DEVICES` 是否选对卡。无可用卡时改用 CPU 环境。 |
 | `No matching distribution` | 检查 `uname -m`、`python3 -V` 和 `A036_TORCH`。本方案按 Linux x86-64 编写。换构建前新建虚拟环境。 |
 | 安装慢或连接中断 | 可通过 `PIP_INDEX_URL` 指定可用的 PyPI 镜像。脚本会从 PyTorch 官方源下载对应版本的 torch 和 torchaudio。 |
-| 找不到 ZIP 或源码 | `ls -lh "$A036_BUNDLE"`，确认上传的用户与启动用户一致。源码拉取需要访问 GitHub。可从已有 Git 检出复制完整目录（含 `.git`），用 `A036_SOURCE` 指定。 |
+| 找不到 ZIP 或源码 | `ls -lh "$A036_BUNDLE"`，确认上传的用户与启动用户一致。算法位于同一分支的 `algorithms/group_a036_voice_guard/vguard/`。 |
 | 云端健康检查通，电脑不通 | 确认隧道终端没有退出，检查服务器实际端口与 `-L` 右端是否相同。若平台禁止 SSH 转发，使用其端口映射服务或 HTTPS 方案。 |
 | 页面仍显示旧地址 | 确认打开的是自己启动的页面。查看当前终端和 `.env.local` 里的 `VITE_A036_ENDPOINT`，重新启动 Vite 或重新构建。 |
 | 能打开页面，上传或下载失败 | 先在服务器执行 `cloud.sh check`，再检查代理是否覆盖整个 `/api/`、超时是否足够、浏览器能否读结果 URL。 |
